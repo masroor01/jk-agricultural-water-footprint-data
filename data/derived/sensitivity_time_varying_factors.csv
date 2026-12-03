@@ -1,0 +1,5 @@
+scenario,wf_growth_pct,scale_pct,mix_pct,intensity_pct,resid_pct
+CO2/ET-type: green+blue factors -5% by 2020-21,234.395,105.695,-1.265,-4.431,-0.000
+CO2/ET-type: green+blue factors -10% by 2020-21,218.158,110.900,-1.379,-9.521,-0.000
+Yield-type: all factors -20% by 2020-21,180.505,126.421,-1.456,-24.965,0.000
+Yield-type: all factors -40% by 2020-21,110.379,183.769,-2.117,-81.652,0.000

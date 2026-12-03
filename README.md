@@ -1,53 +1,43 @@
-# Jammu & Kashmir Agricultural Water Footprint Data, 1960–61 to 2020–21
+# Jammu & Kashmir crop water footprint data and code, 1960-61 to 2020-21 (v2, corrected)
 
-Decadal crop production and water footprint (green, blue, grey) accounts for 23 major crops
-in Jammu & Kashmir, India, across seven decadal cross-sections from 1960–61 to 2020–21.
+Decadal crop production and green/blue/grey water footprint accounts for 23 crops in Jammu & Kashmir, India, at seven points from 1960-61 to 2020-21, with the code that reproduces every table and figure of the associated manuscript.
 
-This dataset underlies the water footprint decomposition and trend analysis submitted for
-peer review. It is provided here to support replication and independent verification of the
-results.
+## IMPORTANT: correction to version 1
+Version 1 of this repository reported all water footprints **1,000 times too small**. Production is tabulated in thousand tonnes, but the per-tonne water footprint factors had been applied to those values directly. In this version the footprint files are in **m3** after converting production to tonnes: total crop water footprint in 2020-21 is **10,285,473,000 m3 (10.29 billion m3)**, not 10.29 million m3. Percentages, shares and rankings are unchanged. Anyone who used the v1 absolute values should multiply them by 1,000 or re-download.
 
-## Contents
-
-| File | Description | Units |
+## Data (`data/`)
+| File | Content | Units |
 |---|---|---|
-| `data/production_000_tonnes.csv` | Crop production by decade | '000 tonnes |
-| `data/total_water_footprint_m3.csv` | Total water footprint by decade (green + blue + grey) | m³ |
-| `data/green_water_footprint_m3.csv` | Green water footprint by decade | m³ |
-| `data/blue_water_footprint_m3.csv` | Blue water footprint by decade | m³ |
-| `data/grey_water_footprint_m3.csv` | Grey water footprint by decade | m³ |
+| `production_000_tonnes.csv` | Production by crop and year | thousand t |
+| `total_/green_/blue_/grey_water_footprint_m3.csv` | Water footprint by crop and year | m3 (corrected) |
+| `crop_year_production_and_wf.csv` | Long format: production (kt and t), WF by colour, `included_in_analysis` | kt, t, m3 |
+| `water_footprint_factors_m3_per_t.csv` | Unrounded pooled factors (WF / production) per crop and colour | m3 per tonne |
+| `crop_classification.csv` | Field vs horticulture; analysis inclusion | |
+| `derived/` | Decomposition, Mann-Kendall, sensitivity and crop-contribution results quoted in the paper | |
 
-Each file has one row per crop (23 crops) plus a `Total` row, and one column per decadal
-point (1960–61, 1970–71, 1980–81, 1990–91, 2000–01, 2010–11, 2020–21).
+Each wide file has one row per crop (23) plus `Total` (the column sum), and one column per year.
 
-## Method
+## Code (`code/`)
+```
+python code/wf_analysis.py      # numpy, pandas, scipy; writes code/results/
+python code/make_figures.py     # matplotlib; writes figures/
+```
+Monte Carlo seed is fixed (20261203).
 
-Water footprints were estimated as WF = Q × WFF, where Q is crop production and WFF is the
-crop- and colour-specific water footprint factor (m³ tonne⁻¹) reported by Mekonnen & Hoekstra
-(2010, *The green, blue and grey water footprint of crops and derived crop products*,
-UNESCO-IHE Value of Water Research Report Series No. 47). A single global-average WFF per crop
-is applied across all seven decades.
+## Method summary
+WF(crop, colour, year) = production (t) x factor (m3 per tonne). One factor per crop and colour is used for all years, so yield, irrigation and climate effects are not represented. Factors are those implied by the original calculation; their source table, geographic level and reference period are being documented by the authors. Footprint changes are split into production-scale and crop-mix effects by a symmetric shift-share decomposition, separately for each colour. Trends use exact Mann-Kendall tests and Theil-Sen slopes.
+
+## Known data issues
+- Horticultural crops and potato are recorded as zero in 1960-61 (apparent series start). The paper's analysis window is 1970-71 to 2020-21.
+- Sugarcane, chilies and almonds have production but no water footprint factor and are excluded from the analysis (0.2% of 2020-21 production).
+- The oilseed (about 17,246 m3/t) and walnut (about 7,966 m3/t; grey factor zero) factors look implausible and are tested in a sensitivity analysis.
+- Whether pre-2019 figures include areas now in Ladakh is being confirmed by the authors.
 
 ## Sources
+Production: Directorate of Horticulture, Jammu and Kashmir; Digest of Statistics, Government of Jammu and Kashmir (exact volumes, tables and pages to be listed). Factors: Mekonnen & Hoekstra (2010, 2011), to be itemised by crop.
 
-- **Production data**: Directorate of Horticulture, Jammu and Kashmir; Digest of Statistics,
-  Government of Jammu and Kashmir.
-- **Water footprint factors**: Mekonnen, M. M., & Hoekstra, A. Y. (2010, 2011).
-
-## Note on totals
-
-`Total` rows are reproduced as reported in the source study. In a small number of decadal
-points the `Total` row differs from the column sum of green + blue + grey water footprint by
-a few m³ (≤4 m³ out of totals in the millions) — an artefact of rounding in the underlying
-per-crop water footprint factors, not a data-entry error.
-
-## License
-
-Data released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Please cite
-the associated manuscript when reusing this data.
+## Licence
+Data and code are released under [CC BY 4.0](LICENSE). Please cite the associated manuscript.
 
 ## Citation
-
-Bhat, I. F., Shaheen, F. A., Majid, M., & Qazi, M. R. *Beyond Crop Diversification: Six
-Decades of Agricultural Water Footprint Dynamics in the Western Himalayas.* Manuscript
-submitted for publication.
+Bhat, I. F., Shaheen, F. A., Majid, M. & Qazi, M. R. *Horticulture-led production growth accounts for the rising crop water footprint of Jammu and Kashmir, India.* Manuscript under revision. A Zenodo DOI will be added.

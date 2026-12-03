@@ -1,0 +1,24 @@
+crop,group,included_in_analysis
+Almonds,Horticulture,False
+Apple,Horticulture,True
+Apricot,Horticulture,True
+Cherry,Horticulture,True
+Chilies,Field,False
+Citrus,Horticulture,True
+Cotton,Field,True
+Grapes,Horticulture,True
+Guava,Horticulture,True
+Maize,Field,True
+Mango,Horticulture,True
+Oilseeds,Field,True
+Other cereals,Field,True
+Peach,Horticulture,True
+Pear,Horticulture,True
+Plum,Horticulture,True
+Potatoes,Field,True
+Pulses,Field,True
+Rice,Field,True
+Sugarcane,Field,False
+Tobacco,Field,True
+Walnut,Horticulture,True
+Wheat,Field,True
