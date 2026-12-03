@@ -1,0 +1,19 @@
+scenario,mix_pct,scale_pct,growth_pct
+Baseline (pooled factors),-8.664,108.664,90.187
+"Oilseed factor set to oil-crop category mean (2,400 m3/t)",10.822,89.178,117.603
+Walnut factor x0.5,-32.301,132.301,70.306
+Walnut factor x0.25,-50.363,150.363,60.170
+"Oilseeds at 2,400 and walnut x0.5",-5.365,105.365,93.893
+Rice factor x0.5,0.915,99.085,101.861
+Rice factor x1.5,-18.077,118.077,81.059
+Maize factor x0.5,2.076,97.924,103.484
+Maize factor x1.5,-19.305,119.305,80.002
+Wheat factor x0.5,-9.865,109.865,88.909
+Wheat factor x1.5,-7.557,107.557,91.398
+Apple factor x0.5,-23.718,123.718,76.424
+Apple factor x1.5,0.690,99.310,101.552
+Walnut factor x1.5,6.120,93.880,109.567
+Oilseeds factor x0.5,3.003,96.997,104.818
+Oilseeds factor x1.5,-21.421,121.421,78.245
+"Sugarcane, chilies, almonds added at p10 factor (443 m3/t)",-8.641,108.641,90.188
+"Sugarcane, chilies, almonds added at p90 factor (4,333 m3/t)",-8.638,108.638,90.192
