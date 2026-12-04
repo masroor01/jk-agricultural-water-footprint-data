@@ -40,11 +40,11 @@ f, ax = plt.subplots(1, 2, figsize=(9.6, 3.8), gridspec_kw={"width_ratios": [1, 
 for c, col in [("green", CG), ("blue", CB), ("grey", CR)]:
     ax[0].bar([lab(y) for y in YRS], T[c]/1e9, bottom=b, color=col, label=c.capitalize(), width=.72); b += T[c].values/1e9
 for i, v in enumerate(b): ax[0].text(i, v+.15, f"{v:.1f}", ha="center", fontsize=8)
-ax[0].axvspan(-.5, 2.5, color="k", alpha=.05); ax[0].text(1, 9.9, "20–40% of WF from\nunverified records", ha="center", va="top", fontsize=7, color="#555")
-ax[0].set_ylim(0, 10); ax[0].set_ylabel("Water footprint (billion m³ per year)"); ax[0].set_title("a  Decadal points, 20 crops"); ax[0].legend(frameon=False, loc="upper left", bbox_to_anchor=(0, .78)); ax[0].tick_params(axis="x", rotation=40)
+ax[0].axvspan(-.5, 2.5, color="k", alpha=.05); ax[0].text(1, 6.9, "19–39% of WF from\nunverified records", ha="center", va="top", fontsize=7, color="#555")
+ax[0].set_ylim(0, 7); ax[0].set_ylabel("Water footprint (billion m³ per year)"); ax[0].set_title("a  Decadal points, 23 crops"); ax[0].legend(frameon=False, loc="upper left", bbox_to_anchor=(0, .70)); ax[0].tick_params(axis="x", rotation=40)
 x = [int(y[:4]) for y in A.index]
 for c, col in [("green", CG), ("blue", CB), ("grey", CR)]: ax[1].plot(x, A[c], "-o", color=col, ms=3, label=c.capitalize())
-ax[1].plot(x, A["total"], "k-o", ms=3, label="Total"); ax[1].set_xticks(range(2005,2023,3)); ax[1].set_ylim(0); ax[1].set_ylabel("Water footprint (billion m³ per year)"); ax[1].set_title("b  Annual series, 16 crops, Digest only"); ax[1].legend(frameon=False, ncol=2, fontsize=8)
+ax[1].plot(x, A["total"], "k-o", ms=3, label="Total"); ax[1].set_xticks(range(2005,2023,3)); ax[1].set_ylim(0); ax[1].set_ylabel("Water footprint (billion m³ per year)"); ax[1].set_title(f"b  Annual series, {len(A.columns) and R['annual_n_crops']} crops, Digest only"); ax[1].legend(frameon=False, ncol=2, fontsize=8)
 f.tight_layout(); save(f, "Fig2_wf_colours")
 # Fig 3 crop contributions
 cc = pd.read_csv(f"{RES}/crop_contributions.csv")
@@ -59,12 +59,12 @@ dec = pd.read_csv(f"{RES}/decomposition_by_colour_and_period.csv"); dec = dec[de
 sens = pd.read_csv(f"{RES}/sensitivity_factor_scenarios.csv"); tv = pd.read_csv(f"{RES}/sensitivity_time_varying_factors.csv")
 f, ax = plt.subplots(1, 2, figsize=(10.5, 4.3), gridspec_kw={"width_ratios": [1, 1.5]}); x = np.arange(4); comps = ["green","blue","grey","total"]
 ax[0].bar(x-.2, [dec.loc[c,"scale_bn_m3"] for c in comps], .38, color="#555", label="Scale"); ax[0].bar(x+.2, [dec.loc[c,"mix_bn_m3"] for c in comps], .38, color="#E69F00", label="Crop mix")
-ax[0].axhline(0, color="k", lw=.6); ax[0].set_xticks(x); ax[0].set_xticklabels(["Green","Blue","Grey","Total"]); ax[0].set_ylabel("Contribution to change (billion m³)")
+ax[0].set_ylim(-0.5, 3.1); ax[0].axhline(0, color="k", lw=.6); ax[0].set_xticks(x); ax[0].set_xticklabels(["Green","Blue","Grey","Total"]); ax[0].set_ylabel("Contribution to change (billion m³)")
 ax[0].set_title("a  Scale and crop-mix effects, 1980–81 to 2020–21", fontsize=9); ax[0].legend(frameon=False)
 for i, c in enumerate(comps): ax[0].text(i+.2, dec.loc[c,"mix_bn_m3"]+(.08 if dec.loc[c,"mix_bn_m3"]>=0 else -.25), f"{dec.loc[c,'mix_pct']:.0f}%", ha="center", fontsize=8)
 rows = [("Baseline", float(sens.mix_pct.iloc[0]))]
-for p in ["Oilseed factor set","Walnut factor x0.5","Walnut factor x0.25","Rice factor x0.5","Rice factor x1.5","Apple factor x0.5","Apple factor x1.5","Maize factor x0.5","Maize factor x1.5","Walnut factor x1.5","Sugarcane, chilies, almonds added at p90"]:
-    r = sens[sens.scenario.str.startswith(p)].iloc[0]; rows.append((r.scenario.replace(" (2,400 m3/t)","").replace(" (4,333 m3/t)",""), float(r.mix_pct)))
+for p in ["Earlier factors", "Rice factor x0.5", "Rice factor x1.5", "Apple factor x0.5", "Apple factor x1.5", "Maize factor x0.5", "Maize factor x1.5", "Walnut factor x0.5", "Walnut factor x1.5", "Oilseeds factor x0.5", "Oilseeds factor x1.5"]:
+    r = sens[sens.scenario.str.startswith(p)].iloc[0]; rows.append((r.scenario, float(r.mix_pct)))
 for r in tv.itertuples(): rows.append((r.scenario, float(r.mix_pct)))
 names = [r[0] for r in rows][::-1]; vals = [r[1] for r in rows][::-1]; mc = R["monte_carlo"]
 ax[1].axvspan(mc["mix_pct_p2_5"], mc["mix_pct_p97_5"], color="#E69F00", alpha=.18, label="Monte Carlo 95% range"); ax[1].axvline(0, color="k", lw=.6)

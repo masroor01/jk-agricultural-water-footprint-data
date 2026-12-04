@@ -1,19 +1,15 @@
 scenario,mix_pct,scale_pct,growth_pct
-Baseline (pooled factors),-8.664,108.664,90.187
-"Oilseed factor set to oil-crop category mean (2,400 m3/t)",10.822,89.178,117.603
-Walnut factor x0.5,-32.301,132.301,70.306
-Walnut factor x0.25,-50.363,150.363,60.170
-"Oilseeds at 2,400 and walnut x0.5",-5.365,105.365,93.893
-Rice factor x0.5,0.915,99.085,101.861
-Rice factor x1.5,-18.077,118.077,81.059
-Maize factor x0.5,2.076,97.924,103.484
-Maize factor x1.5,-19.305,119.305,80.002
-Wheat factor x0.5,-9.865,109.865,88.909
-Wheat factor x1.5,-7.557,107.557,91.398
-Apple factor x0.5,-23.718,123.718,76.424
-Apple factor x1.5,0.690,99.310,101.552
-Walnut factor x1.5,6.120,93.880,109.567
-Oilseeds factor x0.5,3.003,96.997,104.818
-Oilseeds factor x1.5,-21.421,121.421,78.245
-"Sugarcane, chilies, almonds added at p10 factor (443 m3/t)",-8.641,108.641,90.188
-"Sugarcane, chilies, almonds added at p90 factor (4,333 m3/t)",-8.638,108.638,90.192
+Baseline (M&H 2011 global-average factors),1.467,98.533,102.597
+Earlier factors (undocumented origin; 20 crops),-8.664,108.664,90.187
+Rice factor x0.5,12.826,87.174,121.365
+Rice factor x1.5,-9.662,109.662,89.099
+Maize factor x0.5,9.156,90.844,114.592
+Maize factor x1.5,-6.172,106.172,92.933
+Wheat factor x0.5,-0.306,100.306,100.180
+Wheat factor x1.5,2.950,97.050,104.712
+Apple factor x0.5,-6.527,106.527,92.529
+Apple factor x1.5,7.149,92.851,111.198
+Walnut factor x0.5,-16.673,116.673,82.280
+Walnut factor x1.5,13.345,86.655,122.386
+Oilseeds factor x0.5,3.975,96.025,106.225
+Oilseeds factor x1.5,-1.091,101.091,99.145

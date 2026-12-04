@@ -82,7 +82,7 @@ R["apple_walnut_share_of_dWF_pct"] = float(100 * cc.set_index("crop").loc[["Appl
 
 # 3-year-mean robustness for the last decade (annual Digest series)
 DG = pd.read_csv(os.path.join(HERE, "..", "area_lmdi", "digest_area_production.csv"))
-ANN = [k for k in incl if k not in ("Grapes", "Guava", "Cotton", "Tobacco")]
+ANN = [k for k in incl if k not in ("Grapes", "Guava", "Cotton", "Tobacco")]  # complete annual Digest production 2004-05..2022-23
 def ann(k, yrs): g = DG[(DG.crop == k) & DG.year.isin(yrs)].production_kt; return g.mean() * 1000 if len(g) == len(yrs) else np.nan
 Q3 = pd.DataFrame({"m10": [ann(k, ["2009-10", "2010-11", "2011-12"]) for k in ANN], "m20": [ann(k, ["2019-20", "2020-21", "2021-22"]) for k in ANN]}, index=ANN)
 Q3 = Q3.dropna(); a3 = Q3.index.tolist()
@@ -111,7 +111,7 @@ def bh(p):
     return a
 def trend_exact(y, x):
     S, p = mk_exact(y); sl, ic, lo, hi = stats.theilslopes(y, x, 0.95); return dict(n=len(y), S=int(S), p_exact=p, sen=sl, sen_lo=lo, sen_hi=hi)
-x = YNUM; rows = [dict(series="Total (20 crops)", family="total", **trend_exact(tot["total"].values / 1e6, x))]
+x = YNUM; rows = [dict(series=f"Total ({len(incl)} crops)", family="total", **trend_exact(tot["total"].values / 1e6, x))]
 for c in COL: rows.append(dict(series=f"Total {c}", family="colour", **trend_exact(tot[c].values / 1e6, x)))
 for k in incl:
     y = W["total"].loc[k].values / 1e6
@@ -130,13 +130,13 @@ def annual_trend(y, lab, fam):
     sl, ic, lo, hi = stats.theilslopes(y, xa, 0.95)
     return dict(series=lab, family=fam, n=len(y), S=int(o.s), p_mk=float(o.p), p_hamed_rao=float(h.p), sen_per_yr=float(sl), sen_lo=float(lo), sen_hi=float(hi),
                 mean_level=float(np.mean(y)), sen_pct_of_mean=float(100 * sl / np.mean(y)))
-rows.append(annual_trend(sum(annual_wf(k) for k in ANN) / 1e6, "Total (16 crops)", "total"))
+rows.append(annual_trend(sum(annual_wf(k) for k in ANN) / 1e6, f"Total ({len(ANN)} crops)", "total"))
 for c in COL: rows.append(annual_trend(sum(annual_wf(k, c) for k in ANN) / 1e6, f"Total {c}", "colour"))
 for k in ANN: rows.append(annual_trend(annual_wf(k) / 1e6, k, "crop"))
 TA = pd.DataFrame(rows); m = TA.family == "crop"
 TA.loc[m, "p_holm"] = holm(TA.loc[m, "p_hamed_rao"].values); TA.loc[m, "q_bh"] = bh(TA.loc[m, "p_hamed_rao"].values)
 TA.to_csv(f"{OUT}/mann_kendall_annual_2004_2022.csv", index=False, float_format="%.5f"); R["mk_annual"] = TA.set_index("series").to_dict("index")
-R["annual_years"] = [yrs_a[0], yrs_a[-1]]; R["annual_n"] = len(yrs_a); R["annual_crops"] = ANN
+R["annual_n_crops"] = len(ANN); R["annual_years"] = [yrs_a[0], yrs_a[-1]]; R["annual_n"] = len(yrs_a); R["annual_crops"] = ANN
 ann_tot = pd.DataFrame({c: sum(annual_wf(k, c) for k in ANN) / 1e9 for c in COL}, index=yrs_a); ann_tot["total"] = ann_tot.sum(axis=1); ann_tot.to_csv(f"{OUT}/annual_wf_16_crops_bn_m3.csv", float_format="%.4f")
 R["annual_coverage_of_total_wf_2020_pct"] = float(100 * ann_tot.loc["2020-21", "total"] * 1e9 / tot["total"]["2020-21"])
 
@@ -148,6 +148,7 @@ for c in COL + ["total"]:
     pri[c] = dict(top=[(k, float(sh[k])) for k in sh.index[:6]], cum4=float(sh.iloc[:4].sum()), n_nonzero=int((s > 0).sum()), gini=gini(s[s > 0].values))
 R["priority_2020"] = pri
 R["gini_2020_all23"] = gini(W["total"][T1].values)
+R["factor_basis"] = "Mekonnen & Hoekstra (2011) global averages, mapped (analysis/make_factors_MH2011.py)"
 R["oilseeds_vs_wheat_2020_bn"] = {"oilseeds": float(W["total"].loc["Oilseeds", T1] / 1e9), "wheat": float(W["total"].loc["Wheat", T1] / 1e9)}
 R["rice_share_of_blue_2020_pct"] = float(100 * W["blue"].loc["Rice", T1] / tot["blue"][T1])
 R["blue_wf_bn"] = {T0: float(tot["blue"][T0] / 1e9), T1: float(tot["blue"][T1] / 1e9)}
@@ -165,28 +166,15 @@ def scaled(F0, mult):
     for k, v in mult.items(): G.loc[k, COL] = G.loc[k, COL] * v
     return G
 base_mix, base_scale = mix_pct()
-sens = [dict(scenario="Baseline (pooled factors)", mix_pct=base_mix, scale_pct=base_scale, growth_pct=growth(F))]
-OIL = 2400.0
-sc = {"Oilseed factor set to oil-crop category mean (2,400 m3/t)": {"Oilseeds": OIL / F.loc["Oilseeds", "total"]}, "Walnut factor x0.5": {"Walnut": .5}, "Walnut factor x0.25": {"Walnut": .25},
-      "Oilseeds at 2,400 and walnut x0.5": {"Oilseeds": OIL / F.loc["Oilseeds", "total"], "Walnut": .5}}
-for nm, mult in sc.items(): G = scaled(F, mult); mm_, ss_ = mix_pct(G); sens.append(dict(scenario=nm, mix_pct=mm_, scale_pct=ss_, growth_pct=growth(G)))
+sens = [dict(scenario="Baseline (M&H 2011 global-average factors)", mix_pct=base_mix, scale_pct=base_scale, growth_pct=growth(F))]
+# alternative factor set: the authors' earlier factors (provenance not documented; 20 crops, sugarcane/chilies/almonds have none)
+FL = pd.read_csv(os.path.join(PK, "water_footprint_factors_legacy_m3_per_t.csv")).set_index("crop").loc[Q.index]; incl_l = [k for k in crops if FL.loc[k, "total"] > 0]
+mm_ = sum(decompose(T0, T1, c, FL, incl_l)["mix"] for c in COL); ss_ = sum(decompose(T0, T1, c, FL, incl_l)["scale"] for c in COL); dd_l = sum(decompose(T0, T1, c, FL, incl_l)["dWF"] for c in COL)
+sens.append(dict(scenario="Earlier factors (undocumented origin; 20 crops)", mix_pct=100 * mm_ / dd_l, scale_pct=100 * ss_ / dd_l, growth_pct=growth(FL, incl_l)))
+R["legacy_factors"] = {c: dict(zip(["dWF_bn", "scale_pct", "mix_pct"], [float(decompose(T0, T1, c, FL, incl_l)["dWF"] / 1e9), float(100 * decompose(T0, T1, c, FL, incl_l)["scale"] / decompose(T0, T1, c, FL, incl_l)["dWF"]), float(100 * decompose(T0, T1, c, FL, incl_l)["mix"] / decompose(T0, T1, c, FL, incl_l)["dWF"])])) for c in COL}
 for k in ["Rice", "Maize", "Wheat", "Apple", "Walnut", "Oilseeds"]:
     for mult in (0.5, 1.5):
-        if k == "Walnut" and mult == 0.5: continue
         G = scaled(F, {k: mult}); mm_, ss_ = mix_pct(G); sens.append(dict(scenario=f"{k} factor x{mult}", mix_pct=mm_, scale_pct=ss_, growth_pct=growth(G)))
-tf = F.loc[incl, "total"]; lo_q, hi_q = tf.quantile(.10), tf.quantile(.90)
-comp_share = {c: float(W[c].loc[incl].sum().sum() / W["total"].loc[incl].sum().sum()) for c in COL}
-R["imputation_factors"] = dict(p10=float(lo_q), p90=float(hi_q)); imp = {}
-for lab, tfv in [("p10", lo_q), ("p90", hi_q)]:
-    G = F.copy()
-    for k in excl:
-        G.loc[k, "total"] = tfv
-        for c in COL: G.loc[k, c] = tfv * comp_share[c]
-    ks = incl + excl; add = {y: float((Q.loc[excl, y] * G.loc[excl, "total"]).sum()) for y in YEARS}; allw = {y: add[y] + float(tot["total"][y]) for y in YEARS}
-    mm_ = sum(decompose(T0, T1, c, G, ks)["mix"] for c in COL); ss_ = sum(decompose(T0, T1, c, G, ks)["scale"] for c in COL); d0 = allw[T1] - allw[T0]
-    sens.append(dict(scenario=f"Sugarcane, chilies, almonds added at {lab} factor ({tfv:,.0f} m3/t)", mix_pct=100 * mm_ / d0, scale_pct=100 * ss_ / d0, growth_pct=100 * (allw[T1] / allw[T0] - 1)))
-    imp[lab] = dict(share_of_total_2020_pct=100 * add[T1] / allw[T1], added_wf_2020_bn=add[T1] / 1e9)
-R["imputation_bounds"] = imp
 def decomp3(r_by2020, which):
     def Ft(y):
         g = F.copy(); fr = (int(y[:4]) - 1980) / 40.0
