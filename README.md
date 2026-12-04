@@ -21,6 +21,7 @@ Crop water footprint (green, blue, grey) accounts for crops of Jammu & Kashmir, 
 | `analysis/wf_analysis_v2.py` | All statistics: decomposition, Mann-Kendall (exact and Hamed-Rao), sensitivity, Monte Carlo (writes `analysis/results_v2/`) |
 | `analysis/make_factors_MH2011.py` | Writes the primary factor files from M&H (2011) Table 3 values and the crop mapping |
 | `analysis/make_figures_v2.py` | Figures |
+| `analysis/make_map.py` | Study-area map (Supplementary Fig. S3). Needs the Natural Earth 1:10m admin-1 shapefile (public domain, not included): `python make_map.py <folder with ne_10m_admin_1_states_provinces.*>`. Boundaries are schematic and not authoritative. |
 
 ## Reproduce
 ```
