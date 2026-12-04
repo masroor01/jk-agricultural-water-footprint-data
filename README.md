@@ -19,12 +19,13 @@ Crop water footprint (green, blue, grey) accounts for crops of Jammu & Kashmir, 
 | `area_lmdi/reconcile.py`, `lmdi.py` | Reconciliation with the earlier values; LMDI-I decomposition |
 | `analysis/build_dataset_v2.py` | Builds the primary dataset |
 | `analysis/wf_analysis_v2.py` | All statistics: decomposition, Mann-Kendall (exact and Hamed-Rao), sensitivity, Monte Carlo (writes `analysis/results_v2/`) |
+| `analysis/sensitivity_global_factors.py` | Independent check with global-average factors of Mekonnen & Hoekstra (2011, Table 3), all 23 crops |
 | `analysis/make_figures_v2.py` | Figures |
 
 ## Reproduce
 ```
 cd area_lmdi && python reconcile.py && python lmdi.py && cd ../analysis
-python build_dataset_v2.py && python wf_analysis_v2.py && python make_figures_v2.py
+python build_dataset_v2.py && python wf_analysis_v2.py && python sensitivity_global_factors.py && python make_figures_v2.py
 ```
 Requires Python 3.9+, numpy, pandas, scipy, matplotlib, pymannkendall.
 

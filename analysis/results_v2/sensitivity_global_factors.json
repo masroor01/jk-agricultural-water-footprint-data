@@ -1,0 +1,15 @@
+{
+ "n_crops": 23,
+ "top_total_2020_pct": {
+  "Apple": 24.9,
+  "Walnut": 22.4,
+  "Rice": 17.2,
+  "Wheat": 15.6,
+  "Maize": 11.0
+ },
+ "top_blue_2020_pct": {
+  "Walnut": 32.2,
+  "Apple": 21.9,
+  "Rice": 19.0
+ }
+}
