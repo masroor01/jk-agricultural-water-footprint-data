@@ -1,15 +1,17 @@
 scenario,mix_pct,scale_pct,growth_pct
-Baseline (M&H 2011 global-average factors),1.467,98.533,102.597
-Earlier factors (undocumented origin; 20 crops),-8.664,108.664,90.187
-Rice factor x0.5,12.826,87.174,121.365
-Rice factor x1.5,-9.662,109.662,89.099
-Maize factor x0.5,9.156,90.844,114.592
-Maize factor x1.5,-6.172,106.172,92.933
-Wheat factor x0.5,-0.306,100.306,100.180
-Wheat factor x1.5,2.950,97.050,104.712
-Apple factor x0.5,-6.527,106.527,92.529
-Apple factor x1.5,7.149,92.851,111.198
-Walnut factor x0.5,-16.673,116.673,82.280
-Walnut factor x1.5,13.345,86.655,122.386
-Oilseeds factor x0.5,3.975,96.025,106.225
-Oilseeds factor x1.5,-1.091,101.091,99.145
+"Baseline (J&K state-level factors, M&H 2010 Report 47)",7.555,92.445,111.868
+Earlier factors (20 crops),-8.664,108.664,90.187
+"India national-average factors (M&H 2010, Report 47)",15.874,84.126,127.628
+Global-average factors (M&H 2011),1.467,98.533,102.597
+Rice factor x0.5,16.379,83.621,128.729
+Rice factor x1.5,-1.130,101.130,99.094
+Maize factor x0.5,17.376,82.624,130.959
+Maize factor x1.5,-2.185,102.185,97.739
+Wheat factor x0.5,7.090,92.910,111.102
+Wheat factor x1.5,7.986,92.014,112.590
+Apple factor x0.5,-1.386,101.386,98.762
+Apple factor x1.5,13.366,86.634,122.429
+Walnut factor x0.5,-11.265,111.265,87.442
+Walnut factor x1.5,19.317,80.683,135.531
+Oilseeds factor x0.5,8.785,91.215,113.949
+Oilseeds factor x1.5,6.312,93.688,109.843

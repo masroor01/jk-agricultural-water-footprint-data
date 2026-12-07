@@ -148,7 +148,7 @@ for c in COL + ["total"]:
     pri[c] = dict(top=[(k, float(sh[k])) for k in sh.index[:6]], cum4=float(sh.iloc[:4].sum()), n_nonzero=int((s > 0).sum()), gini=gini(s[s > 0].values))
 R["priority_2020"] = pri
 R["gini_2020_all23"] = gini(W["total"][T1].values)
-R["factor_basis"] = "Mekonnen & Hoekstra (2011) global averages, mapped (analysis/make_factors_MH2011.py)"
+R["factor_basis"] = "Mekonnen & Hoekstra (2010) Report 47 Vol. 2 Appendix II: Jammu and Kashmir state values, mapped (analysis/make_factors_India_RM47.py)"
 R["oilseeds_vs_wheat_2020_bn"] = {"oilseeds": float(W["total"].loc["Oilseeds", T1] / 1e9), "wheat": float(W["total"].loc["Wheat", T1] / 1e9)}
 R["rice_share_of_blue_2020_pct"] = float(100 * W["blue"].loc["Rice", T1] / tot["blue"][T1])
 R["blue_wf_bn"] = {T0: float(tot["blue"][T0] / 1e9), T1: float(tot["blue"][T1] / 1e9)}
@@ -166,12 +166,24 @@ def scaled(F0, mult):
     for k, v in mult.items(): G.loc[k, COL] = G.loc[k, COL] * v
     return G
 base_mix, base_scale = mix_pct()
-sens = [dict(scenario="Baseline (M&H 2011 global-average factors)", mix_pct=base_mix, scale_pct=base_scale, growth_pct=growth(F))]
+sens = [dict(scenario="Baseline (J&K state-level factors, M&H 2010 Report 47)", mix_pct=base_mix, scale_pct=base_scale, growth_pct=growth(F))]
 # alternative factor set: the authors' earlier factors (provenance not documented; 20 crops, sugarcane/chilies/almonds have none)
 FL = pd.read_csv(os.path.join(PK, "water_footprint_factors_legacy_m3_per_t.csv")).set_index("crop").loc[Q.index]; incl_l = [k for k in crops if FL.loc[k, "total"] > 0]
 mm_ = sum(decompose(T0, T1, c, FL, incl_l)["mix"] for c in COL); ss_ = sum(decompose(T0, T1, c, FL, incl_l)["scale"] for c in COL); dd_l = sum(decompose(T0, T1, c, FL, incl_l)["dWF"] for c in COL)
-sens.append(dict(scenario="Earlier factors (undocumented origin; 20 crops)", mix_pct=100 * mm_ / dd_l, scale_pct=100 * ss_ / dd_l, growth_pct=growth(FL, incl_l)))
+sens.append(dict(scenario="Earlier factors (20 crops)", mix_pct=100 * mm_ / dd_l, scale_pct=100 * ss_ / dd_l, growth_pct=growth(FL, incl_l)))
 R["legacy_factors"] = {c: dict(zip(["dWF_bn", "scale_pct", "mix_pct"], [float(decompose(T0, T1, c, FL, incl_l)["dWF"] / 1e9), float(100 * decompose(T0, T1, c, FL, incl_l)["scale"] / decompose(T0, T1, c, FL, incl_l)["dWF"]), float(100 * decompose(T0, T1, c, FL, incl_l)["mix"] / decompose(T0, T1, c, FL, incl_l)["dWF"])])) for c in COL}
+# alternative factor sets (all 23 crops): India national averages (M&H 2010 Report 47) and global averages (M&H 2011); the J&K state values of Report 47 are the baseline
+R["alt_factor_sets"] = {}
+for nm, fn in [("India national-average factors (M&H 2010, Report 47)", "IndiaRM47"), ("Global-average factors (M&H 2011)", "MH2011_global")]:
+    FA = pd.read_csv(os.path.join(PK, f"water_footprint_factors_{fn}_m3_per_t.csv")).set_index("crop").loc[Q.index]
+    dd = {c: decompose(T0, T1, c, FA, incl) for c in COL}; tot = sum(dd[c]["dWF"] for c in COL)
+    sens.append(dict(scenario=nm, mix_pct=100 * sum(dd[c]["mix"] for c in COL) / tot, scale_pct=100 * sum(dd[c]["scale"] for c in COL) / tot, growth_pct=growth(FA, incl)))
+    bl = (Q.loc[incl, T1] * FA.loc[incl, "blue"]); bl = (100 * bl / bl.sum()).sort_values(ascending=False)
+    b0 = (Q.loc[incl, T0] * FA.loc[incl, "blue"]).sum(); b1 = (Q.loc[incl, T1] * FA.loc[incl, "blue"]).sum()
+    w0 = sum((Q.loc[incl, T0] * FA.loc[incl, c]).sum() for c in COL); w1 = sum((Q.loc[incl, T1] * FA.loc[incl, c]).sum() for c in COL)
+    R["alt_factor_sets"][nm] = dict(wf0_bn=float(w0 / 1e9), wf1_bn=float(w1 / 1e9), blue_share0_pct=float(100 * b0 / w0), blue_share1_pct=float(100 * b1 / w1), blue_growth_pct=float(100 * (b1 / b0 - 1)),
+        colour={c: dict(dWF_bn=float(dd[c]["dWF"] / 1e9), scale_pct=float(100 * dd[c]["scale"] / dd[c]["dWF"]), mix_pct=float(100 * dd[c]["mix"] / dd[c]["dWF"])) for c in COL},
+        top_blue_2020=[(k, float(v)) for k, v in bl.head(4).items()])
 for k in ["Rice", "Maize", "Wheat", "Apple", "Walnut", "Oilseeds"]:
     for mult in (0.5, 1.5):
         G = scaled(F, {k: mult}); mm_, ss_ = mix_pct(G); sens.append(dict(scenario=f"{k} factor x{mult}", mix_pct=mm_, scale_pct=ss_, growth_pct=growth(G)))

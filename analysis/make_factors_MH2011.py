@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Primary factor set: global-average crop water footprint factors of Mekonnen & Hoekstra (2011), Hydrol. Earth Syst. Sci. 15, 1577-1600,
+"""Global-average crop water footprint factors of Mekonnen & Hoekstra (2011), Hydrol. Earth Syst. Sci. 15, 1577-1600,
 Table 3 (1996-2005; m3 per tonne of fresh product; green, blue, grey). Mapping of J&K crop groups to M&H crops is an explicit assumption (see MAP).
-Writes ../data_package/water_footprint_factors_m3_per_t.csv (primary) and water_footprint_factors_MH2011_mapping.csv (which M&H rows were used)."""
+Writes ../data_package/water_footprint_factors_MH2011_global_m3_per_t.csv (global averages; sensitivity scenario and fill) and water_footprint_factors_MH2011_mapping.csv (which M&H rows were used)."""
 import os
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); PK = os.path.join(HERE, "..", "data_package")
@@ -19,6 +19,6 @@ MAP = {"Rice": ["Rice, paddy"], "Maize": ["Maize"], "Wheat": ["Wheat"], "Other c
        "Guava": ["Mangoes, mangosteens, guavas"]}
 rows = {k: np.mean([MH[m] for m in v], axis=0) for k, v in MAP.items()}
 F = pd.DataFrame(rows, index=["green", "blue", "grey"]).T; F["total"] = F.sum(axis=1); F.index.name = "crop"
-F.sort_index().round(3).to_csv(os.path.join(PK, "water_footprint_factors_m3_per_t.csv"))
+F.sort_index().round(3).to_csv(os.path.join(PK, "water_footprint_factors_MH2011_global_m3_per_t.csv"))
 pd.DataFrame([{"crop": k, "mh2011_rows_averaged_unweighted": "; ".join(v)} for k, v in MAP.items()]).to_csv(os.path.join(PK, "water_footprint_factors_MH2011_mapping.csv"), index=False)
 print(F.round(0))

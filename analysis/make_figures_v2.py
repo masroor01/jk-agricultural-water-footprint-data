@@ -39,9 +39,10 @@ T = pd.read_csv(f"{RES}/totals_included_crops.csv", index_col=0).loc[YRS]; A = p
 f, ax = plt.subplots(1, 2, figsize=(9.6, 3.8), gridspec_kw={"width_ratios": [1, 1.15]}); b = np.zeros(5)
 for c, col in [("green", CG), ("blue", CB), ("grey", CR)]:
     ax[0].bar([lab(y) for y in YRS], T[c]/1e9, bottom=b, color=col, label=c.capitalize(), width=.72); b += T[c].values/1e9
+top2 = b.max()*1.28; uv = [R["unverified_wf_share_pct"][y] for y in YRS[:3]]
 for i, v in enumerate(b): ax[0].text(i, v+.15, f"{v:.1f}", ha="center", fontsize=8)
-ax[0].axvspan(-.5, 2.5, color="k", alpha=.05); ax[0].text(1, 6.9, "19–39% of WF from\nunverified records", ha="center", va="top", fontsize=7, color="#555")
-ax[0].set_ylim(0, 7); ax[0].set_ylabel("Water footprint (billion m³ per year)"); ax[0].set_title("a  Decadal points, 23 crops"); ax[0].legend(frameon=False, loc="upper left", bbox_to_anchor=(0, .70)); ax[0].tick_params(axis="x", rotation=40)
+ax[0].axvspan(-.5, 2.5, color="k", alpha=.05); ax[0].text(1, top2*.98, f"{min(uv):.0f}–{max(uv):.0f}% of WF from\nunverified records", ha="center", va="top", fontsize=7, color="#555")
+ax[0].set_ylim(0, top2); ax[0].set_ylabel("Water footprint (billion m³ per year)"); ax[0].set_title("a  Decadal points, 23 crops"); ax[0].legend(frameon=False, loc="upper left", bbox_to_anchor=(0, .70)); ax[0].tick_params(axis="x", rotation=40)
 x = [int(y[:4]) for y in A.index]
 for c, col in [("green", CG), ("blue", CB), ("grey", CR)]: ax[1].plot(x, A[c], "-o", color=col, ms=3, label=c.capitalize())
 ax[1].plot(x, A["total"], "k-o", ms=3, label="Total"); ax[1].set_xticks(range(2005,2023,3)); ax[1].set_ylim(0); ax[1].set_ylabel("Water footprint (billion m³ per year)"); ax[1].set_title(f"b  Annual series, {len(A.columns) and R['annual_n_crops']} crops, Digest only"); ax[1].legend(frameon=False, ncol=2, fontsize=8)
@@ -59,11 +60,13 @@ dec = pd.read_csv(f"{RES}/decomposition_by_colour_and_period.csv"); dec = dec[de
 sens = pd.read_csv(f"{RES}/sensitivity_factor_scenarios.csv"); tv = pd.read_csv(f"{RES}/sensitivity_time_varying_factors.csv")
 f, ax = plt.subplots(1, 2, figsize=(10.5, 4.3), gridspec_kw={"width_ratios": [1, 1.5]}); x = np.arange(4); comps = ["green","blue","grey","total"]
 ax[0].bar(x-.2, [dec.loc[c,"scale_bn_m3"] for c in comps], .38, color="#555", label="Scale"); ax[0].bar(x+.2, [dec.loc[c,"mix_bn_m3"] for c in comps], .38, color="#E69F00", label="Crop mix")
-ax[0].set_ylim(-0.5, 3.1); ax[0].axhline(0, color="k", lw=.6); ax[0].set_xticks(x); ax[0].set_xticklabels(["Green","Blue","Grey","Total"]); ax[0].set_ylabel("Contribution to change (billion m³)")
+hi = max(dec.loc[c,"scale_bn_m3"] for c in comps); lo = min(0, min(dec.loc[c,"mix_bn_m3"] for c in comps)); ax[0].set_ylim(lo-.4, hi*1.08); ax[0].axhline(0, color="k", lw=.6); ax[0].set_xticks(x); ax[0].set_xticklabels(["Green","Blue","Grey","Total"]); ax[0].set_ylabel("Contribution to change (billion m³)")
 ax[0].set_title("a  Scale and crop-mix effects, 1980–81 to 2020–21", fontsize=9); ax[0].legend(frameon=False)
 for i, c in enumerate(comps): ax[0].text(i+.2, dec.loc[c,"mix_bn_m3"]+(.08 if dec.loc[c,"mix_bn_m3"]>=0 else -.25), f"{dec.loc[c,'mix_pct']:.0f}%", ha="center", fontsize=8)
-rows = [("Baseline", float(sens.mix_pct.iloc[0]))]
-for p in ["Earlier factors", "Rice factor x0.5", "Rice factor x1.5", "Apple factor x0.5", "Apple factor x1.5", "Maize factor x0.5", "Maize factor x1.5", "Walnut factor x0.5", "Walnut factor x1.5", "Oilseeds factor x0.5", "Oilseeds factor x1.5"]:
+rows = [("J&K state factors (baseline)", float(sens.mix_pct.iloc[0]))]
+for p, short in [("India national", "India national-average factors"), ("Global-average", "Global-average factors"), ("Earlier factors", "Earlier factors (20 crops)")]:
+    rows.append((short, float(sens[sens.scenario.str.startswith(p)].mix_pct.iloc[0])))
+for p in ["Rice factor x0.5", "Rice factor x1.5", "Apple factor x0.5", "Apple factor x1.5", "Maize factor x0.5", "Maize factor x1.5", "Walnut factor x0.5", "Walnut factor x1.5", "Oilseeds factor x0.5", "Oilseeds factor x1.5"]:
     r = sens[sens.scenario.str.startswith(p)].iloc[0]; rows.append((r.scenario, float(r.mix_pct)))
 for r in tv.itertuples(): rows.append((r.scenario, float(r.mix_pct)))
 names = [r[0] for r in rows][::-1]; vals = [r[1] for r in rows][::-1]; mc = R["monte_carlo"]
@@ -91,5 +94,5 @@ for a, (c, col, t) in zip(ax, [("total","#444","a  Total WF"),("blue",CB,"b  Blu
 f.tight_layout(); save(f, "FigS_priority_crops")
 Fc = pd.read_csv(os.path.join(HERE, "..", "data_package", "water_footprint_factors_m3_per_t.csv"), index_col=0).loc[INC].sort_values("total")
 f, ax = plt.subplots(figsize=(5.6, 5.4)); ax.barh(Fc.index, Fc.green, color=CG, label="Green"); ax.barh(Fc.index, Fc.blue, left=Fc.green, color=CB, label="Blue"); ax.barh(Fc.index, Fc.grey, left=Fc.green+Fc.blue, color=CR, label="Grey")
-ax.set_xscale("log"); ax.set_xlabel("Implied factor (m³ t⁻¹, log axis; stacked)"); ax.legend(frameon=False); f.tight_layout(); save(f, "FigS_factors")
+ax.set_xlabel("Per-tonne factor (m³ t⁻¹)"); ax.legend(frameon=False); f.tight_layout(); save(f, "FigS_factors")
 print("ok", FIG)
