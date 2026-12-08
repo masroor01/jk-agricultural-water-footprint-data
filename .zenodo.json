@@ -1,0 +1,14 @@
+{
+  "title": "Data and code for: Horticulture-led production growth accounts for the rising crop water footprint of Jammu and Kashmir, India",
+  "description": "Crop production and area data extracted from the Digest of Statistics 2022-23 of Jammu and Kashmir, per-tonne water footprint factors and their mapping, derived tables, and the Python scripts that reproduce the results and data figures of the associated manuscript.",
+  "upload_type": "dataset",
+  "creators": [
+    {"name": "Bhat, Ishrat F.", "affiliation": "Sher-e-Kashmir University of Agricultural Sciences and Technology of Kashmir"},
+    {"name": "Shaheen, Farhet A.", "affiliation": "Sher-e-Kashmir University of Agricultural Sciences and Technology of Kashmir"},
+    {"name": "Majid, Masroor", "affiliation": "Sher-e-Kashmir University of Agricultural Sciences and Technology of Kashmir"},
+    {"name": "Qazi, Mir Rizwan", "affiliation": "Sher-e-Kashmir University of Agricultural Sciences and Technology of Kashmir"}
+  ],
+  "license": "cc-by-4.0",
+  "keywords": ["water footprint", "decomposition analysis", "LMDI", "horticulture", "Jammu and Kashmir"],
+  "version": "5.0.0"
+}
