@@ -23,7 +23,7 @@ Crop water footprint (green, blue, grey) accounts for crops of Jammu & Kashmir, 
 | `analysis/make_factors_MH2011.py` | Global-average factors from M&H (2011) Table 3 (sensitivity set and last-resort fill) |
 | `analysis/make_factors_India_RM47.py` | **Writes the primary factor file**, the India-average set and the mapping from values transcribed from Report 47, Vol. 2, Appendix II. Run after `make_factors_MH2011.py`. |
 | `analysis/make_figures_v2.py` | Figures |
-| `analysis/make_map.py` | Study-area map (Supplementary Fig. S3). Needs the Natural Earth 1:10m admin-1 shapefile (public domain, not included): `python make_map.py <folder with ne_10m_admin_1_states_provinces.*>`. Boundaries are schematic and not authoritative. |
+| `analysis/make_map.py` | Schematic study-area figure (Supplementary Fig. S3): district headquarters plotted by coordinates, no boundaries drawn. Needs no input data. |
 
 ## Reproduce
 ```
