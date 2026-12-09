@@ -27,7 +27,7 @@ crops = list(Q.index)
 incl = [k for k in crops if F.loc[k, "total"] > 0]; excl = [k for k in crops if k not in incl]
 R["included_crops"], R["excluded_crops"], R["n_included"] = incl, excl, len(incl)
 cov = {y: float(Q.loc[incl, y].sum() / Q[y].sum()) for y in YEARS}; R["coverage"] = cov; R["coverage_2020"] = cov[T1]
-R["share_of_records_from_digest"] = float((SRC.loc[incl] == "Digest of Statistics 2022-23").sum().sum() / (Q.loc[incl] > 0).sum().sum())
+R["share_of_records_from_digest"] = float(((SRC.loc[incl] == "Digest of Statistics 2022-23") & (Q.loc[incl] > 0)).sum().sum() / (Q.loc[incl] > 0).sum().sum())
 R["unverified_records"] = [f"{k} {y}" for k in incl for y in YEARS if SRC.loc[k, y].startswith("Authors") and Q.loc[k, y] > 0]
 unv = pd.DataFrame({y: [W["total"].loc[k, y] if SRC.loc[k, y].startswith("Authors") else 0 for k in incl] for y in YEARS}, index=incl).sum()
 R["unverified_wf_share_pct"] = {y: float(100 * unv[y] / W["total"].loc[incl, y].sum()) for y in YEARS}
